@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Food Label Analyzer</title>
+  </head>
+  <body>
+    <main>
+      <h1>Analyze a food label</h1>
+      <input id="image" type="file" accept="image/jpeg,image/png" />
+      <button id="analyze" type="button">Analyze</button>
+      <pre id="result"></pre>
+    </main>
+
+    <script>
+      const input = document.getElementById("image");
+      const button = document.getElementById("analyze");
+      const result = document.getElementById("result");
+
+      button.addEventListener("click", async () => {
+        const file = input.files[0];
+        if (!file) {
+          result.textContent = "Select a JPEG or PNG image.";
+          return;
+        }
+
+        const form = new FormData();
+        form.append("file", file);
+
+        button.disabled = true;
+        result.textContent = "Analyzing...";
+
+        try {
+          const response = await fetch("/analyze", {
+            method: "POST",
+            body: form,
+          });
+          const body = await response.json();
+          result.textContent = response.ok
+            ? JSON.stringify(body, null, 2)
+            : body.detail || "Upload failed.";
+        } catch (error) {
+          result.textContent = "Could not connect to the server.";
+        } finally {
+          button.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
