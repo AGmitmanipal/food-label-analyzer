@@ -122,6 +122,12 @@ def _extract_standard_nutrients(col: NutritionColumn | None) -> dict[str, float 
         if converted_kcal is not None:
             result["energy"] = round(converted_kcal, 1)
 
+    # Sodium fallback: convert salt (g) to sodium (mg) if only salt is declared on the label.
+    if result["sodium"] is None and col.salt and col.salt.amount is not None:
+        salt_g = convert_unit(col.salt.amount, col.salt.unit or "g", "g")
+        if salt_g is not None:
+            result["sodium"] = round(salt_g * 400.0, 2)
+
     return result
 
 

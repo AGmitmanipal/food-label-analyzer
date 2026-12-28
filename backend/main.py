@@ -3,13 +3,10 @@
 from __future__ import annotations
 
 import logging
-from pathlib import Path
-
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from fastapi.staticfiles import StaticFiles
 
 from config import configure_logging, get_settings
 from models.schemas import ErrorResponse
@@ -55,8 +52,3 @@ async def root_health() -> dict:
 
 
 app.include_router(analyze_router)
-
-# Keep serving legacy static folder if present and requested directly.
-static_dir = Path(__file__).resolve().parent / "static"
-if static_dir.exists():
-    app.mount("/legacy", StaticFiles(directory=static_dir, html=True), name="legacy")

@@ -134,11 +134,15 @@ class NutritionColumn(BaseModel):
 
 
 class Ingredient(BaseModel):
-    """Raw extracted ingredient entry."""
+    """Extracted ingredient entry with optional plain-language assessment from Claude."""
 
     name: str
     ins_or_e_code: str | None = None
     percentage_declared: float | None = None
+    purpose: str | None = None
+    assessment_category: IngredientCategoryLevel | None = None
+    explanation: str | None = None
+    allergen_note: str | None = None
     notes: str | None = None
 
 

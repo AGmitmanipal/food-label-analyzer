@@ -14,7 +14,7 @@ EXTRACTION RULES:
 4. Distinguish clearly between `per_serving`, `per_100g`, `per_100ml`, and `per_packet` columns. Preserve ALL visible nutrition columns.
 5. NEVER confuse Sodium (mg) with Salt (g). Store sodium in `sodium` and salt in `salt`.
 6. NEVER confuse Total Sugars with Added Sugars. If only "Sugars" is printed, put it in `total_sugars` and leave `added_sugars` as `null`.
-7. Extract the complete ingredients list in order into `ingredients` AND copy the readable raw string into `ingredients_raw_text`.
+7. Extract the complete ingredients list in order into `ingredients` AND copy the readable raw string into `ingredients_raw_text`. For each ingredient, briefly include `purpose`, `explanation` (one plain-language sentence), `allergen_note` (if applicable), and `assessment` (one of: `generally_beneficial`, `neutral_or_functional`, `consider_limiting`, `allergen_awareness`, `insufficient_information`). Do not assume additives are automatically harmful.
 8. Preserve any INS or E-numbers (e.g., INS 322, E330, INS 211) in both `ins_or_e_code` and `additives`.
 9. Extract declared allergens (e.g., "Contains: Milk, Soy, Wheat") into `declared_allergens`, and advisory statements (e.g., "May contain traces of tree nuts") into `may_contain_allergens`.
 10. Extract manufacturer front/back-of-pack nutrition claims (e.g., "High Protein", "No Added Sugar", "Zero Trans Fat") into `manufacturer_claims`.

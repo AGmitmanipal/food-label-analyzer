@@ -67,14 +67,23 @@ def test_nutri_score_is_reproducible_and_handles_missing(sample_label):
     assert score1.raw_points == score2.raw_points
     assert 0 <= score1.display_score_0_100 <= 100
 
-    incomplete = {"energy": 200.0, "total_sugars": None, "saturated_fat": None, "sodium": None}
-    no_score = calculate_nutrition_score(sample_label, incomplete, basis_used="per_100g")
+    # Partial label (only energy listed) should still produce a transparent partial score
+    partial = {"energy": 200.0, "total_sugars": None, "saturated_fat": None, "sodium": None}
+    partial_score = calculate_nutrition_score(sample_label, partial, basis_used="per_100g")
+    assert partial_score.is_available is True
+    assert partial_score.official_grade is not None
+    assert any("Partial label score" in lim for lim in partial_score.limitations)
+
+    # Literally zero scoreable nutrients → unavailable
+    empty = {"energy": None, "total_sugars": None, "saturated_fat": None, "sodium": None, "dietary_fibre": None, "protein": None}
+    no_score = calculate_nutrition_score(sample_label, empty, basis_used="per_100g")
     assert no_score.is_available is False
     assert no_score.official_grade is None
-    assert len(no_score.missing_inputs) >= 3
 
 
-def test_ingredient_analysis_is_balanced(sample_label):
+def test_ingredient_analysis_is_dynamic(sample_label):
+    sample_label.ingredients[0].assessment_category = "generally_beneficial"
+    sample_label.ingredients[0].explanation = "Whole grain source of fibre."
     results = analyze_ingredients(sample_label)
     assert len(results) == len(sample_label.ingredients)
     by_name = {r.name: r for r in results}
@@ -83,5 +92,5 @@ def test_ingredient_analysis_is_balanced(sample_label):
     assert by_name["Soy lecithin"].assessment_category == "allergen_awareness"
     assert "soy" in (by_name["Soy lecithin"].allergen_info or "").lower()
     assert by_name["Sodium bicarbonate"].assessment_category == "neutral_or_functional"
-    assert by_name["Sugar"].assessment_category == "consider_limiting"
-    assert "cannot be inferred" in (by_name["Sugar"].uncertainty_note or "")
+    assert by_name["Sugar"].assessment_category == "insufficient_information"
+    assert "not declared" in (by_name["Sugar"].uncertainty_note or "")

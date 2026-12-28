@@ -64,6 +64,10 @@ class _RawIngredient(BaseModel):
     name: str
     ins_or_e_code: str | None = None
     percentage_declared: float | None = None
+    purpose: str | None = None
+    assessment: str | None = None
+    explanation: str | None = None
+    allergen_note: str | None = None
 
 
 class _RawExtractedLabel(BaseModel):
@@ -169,6 +173,21 @@ def _convert_raw_to_nutrition_label(raw: _RawExtractedLabel) -> NutritionLabel:
                 name=ing.name,
                 ins_or_e_code=ing.ins_or_e_code,
                 percentage_declared=ing.percentage_declared,
+                purpose=ing.purpose,
+                assessment_category=(
+                    ing.assessment
+                    if ing.assessment
+                    in (
+                        "generally_beneficial",
+                        "neutral_or_functional",
+                        "consider_limiting",
+                        "allergen_awareness",
+                        "insufficient_information",
+                    )
+                    else None
+                ),  # type: ignore[arg-type]
+                explanation=ing.explanation,
+                allergen_note=ing.allergen_note,
             )
             for ing in raw.ingredients
             if ing.name and ing.name.strip()
