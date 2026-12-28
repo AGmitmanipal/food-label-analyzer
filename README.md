@@ -46,34 +46,35 @@ flowchart LR
 
 ```text
 food-label-analyzer/
-├── main.py                       # FastAPI app, CORS, exception handling, logging
-├── config.py                     # Env settings, lazy Anthropic client, logging setup
-├── routes/
-│   └── analyze.py                # GET /api/health, POST /api/analyze, POST /api/recalculate
-├── pipeline/
-│   ├── image_validator.py        # Pillow validation, EXIF transpose, metadata stripping
-│   ├── file_upload.py            # Anthropic Files API upload & guaranteed cleanup
-│   ├── label_extractor.py        # Claude Vision + Files API + Pydantic structured outputs
-│   ├── nutrition_analyzer.py     # Unit conversions, daily % ref, basis scaling, checks
-│   ├── ingredient_analyzer.py    # Non-alarmist ingredient, additive & allergen analysis
-│   ├── score_calculator.py       # Deterministic Nutri-Score 2023 algorithm
-│   └── pipeline.py               # Pipeline orchestration & consumption guidance
-├── models/
-│   └── schemas.py                # Pydantic schemas with plausibility validation
-├── prompts/
-│   ├── extraction_prompt.txt     # Prompt-injection-hardened label extraction instructions
-│   └── ingredient_prompt.txt     # Reference rules for ingredient explanations
-├── data/
-│   └── nutrition_references.json # WHO, FSSAI, ICMR-NIN verified adult reference values
-├── tests/                        # Pytest suite (mocked Claude API + TestClient)
+├── backend/
+│   ├── main.py                   # FastAPI app, CORS, exception handling, logging
+│   ├── config.py                 # Env settings, lazy Anthropic client, logging setup
+│   ├── routes/
+│   │   └── analyze.py            # GET /api/health, POST /api/analyze, POST /api/recalculate
+│   ├── pipeline/
+│   │   ├── image_validator.py    # Pillow validation, EXIF transpose, metadata stripping
+│   │   ├── file_upload.py        # Anthropic Files API upload & guaranteed cleanup
+│   │   ├── label_extractor.py    # Claude Vision + Files API + tool-use structured extraction
+│   │   ├── nutrition_analyzer.py # Unit conversions, daily % ref, basis scaling, checks
+│   │   ├── ingredient_analyzer.py# Non-alarmist ingredient, additive & allergen analysis
+│   │   ├── score_calculator.py   # Deterministic Nutri-Score 2023 algorithm
+│   │   └── pipeline.py           # Pipeline orchestration & consumption guidance
+│   ├── models/
+│   │   └── schemas.py            # Pydantic schemas with plausibility validation
+│   ├── prompts/
+│   │   ├── extraction_prompt.txt # Prompt-injection-hardened label extraction instructions
+│   │   └── ingredient_prompt.txt # Reference rules for ingredient explanations
+│   ├── data/
+│   │   └── nutrition_references.json # WHO, FSSAI, ICMR-NIN verified adult reference values
+│   ├── tests/                    # Pytest suite (mocked Claude API + TestClient)
+│   ├── .env.example
+│   ├── pyproject.toml
+│   └── uv.lock
 ├── frontend/                     # Next.js App Router + TypeScript + Tailwind CSS UI
 │   ├── app/                      # layout.tsx, globals.css, page.tsx
 │   ├── components/               # Header, UploadZone, ScoreBadge, NutrientBreakdown, etc.
 │   ├── lib/                      # api.ts, utils.ts, storage.ts, pdf-export.ts, sample-data.ts
 │   └── types/                    # nutrition.ts (mirrors backend AnalysisResponse)
-├── .env.example
-├── pyproject.toml
-├── uv.lock
 ├── README.md
 └── LEARNING.md
 ```
@@ -85,6 +86,8 @@ food-label-analyzer/
 ### 1. Backend (Python + uv)
 
 ```bash
+cd backend
+
 # Configure environment variables
 cp .env.example .env
 # Edit .env and set ANTHROPIC_API_KEY and CLAUDE_MODEL

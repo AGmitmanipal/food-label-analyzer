@@ -15,6 +15,14 @@ from pipeline.pipeline import run_pipeline
 from tests.conftest import make_image_bytes
 
 
+def _mock_tool_response(payload: dict, stop_reason: str = "tool_use", in_tok: int = 420, out_tok: int = 210):
+    return SimpleNamespace(
+        stop_reason=stop_reason,
+        content=[SimpleNamespace(type="tool_use", name="record_food_label", input=payload)],
+        usage=SimpleNamespace(input_tokens=in_tok, output_tokens=out_tok),
+    )
+
+
 def test_upload_and_delete_file_with_mock_client():
     mock_client = MagicMock()
     mock_client.files.upload.return_value = SimpleNamespace(id="file_test_123")
@@ -33,11 +41,7 @@ def test_upload_and_delete_file_with_mock_client():
 def test_pipeline_cleans_up_on_success(sample_label):
     mock_client = MagicMock()
     mock_client.files.upload.return_value = SimpleNamespace(id="file_ok_1")
-    mock_client.beta.messages.parse.return_value = SimpleNamespace(
-        stop_reason="end_turn",
-        parsed_output=sample_label,
-        usage=SimpleNamespace(input_tokens=420, output_tokens=210),
-    )
+    mock_client.beta.messages.create.return_value = _mock_tool_response(sample_label.model_dump())
 
     upload = SimpleNamespace(
         file=io.BytesIO(make_image_bytes("PNG")),
@@ -55,9 +59,9 @@ def test_pipeline_cleans_up_on_success(sample_label):
 def test_pipeline_cleans_up_on_extraction_failure():
     mock_client = MagicMock()
     mock_client.files.upload.return_value = SimpleNamespace(id="file_fail_1")
-    mock_client.beta.messages.parse.return_value = SimpleNamespace(
+    mock_client.beta.messages.create.return_value = SimpleNamespace(
         stop_reason="refusal",
-        parsed_output=None,
+        content=[],
         usage=SimpleNamespace(input_tokens=100, output_tokens=0),
     )
 
@@ -78,11 +82,7 @@ def test_non_food_label_is_rejected(sample_label):
         update={"is_food_label": False, "rejection_reason": "Image shows a cat, not a food label."}
     )
     mock_client = MagicMock()
-    mock_client.beta.messages.parse.return_value = SimpleNamespace(
-        stop_reason="end_turn",
-        parsed_output=not_food,
-        usage=SimpleNamespace(input_tokens=200, output_tokens=40),
-    )
+    mock_client.beta.messages.create.return_value = _mock_tool_response(not_food.model_dump())
 
     with pytest.raises(ExtractionError) as exc_info:
         extract_label("file_cat", client=mock_client, model="claude-haiku-5-5")
