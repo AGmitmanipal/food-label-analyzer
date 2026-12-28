@@ -1,8 +1,7 @@
-anthropic 
-fastapi 
-uvicorn 
-python-multipart 
-pydantic 
-python-dotenv
-PIL
-fitz
+anthropic>=2.25.0
+fastapi>=0.168.4
+pillow>=13.0.0
+pydantic>=2.14.4
+python-dotenv>=1.2.4
+python-multipart>=0.0.37
+uvicorn>=0.58.0
