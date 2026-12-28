@@ -1,0 +1,153 @@
+{
+  "metadata": {
+    "version": "1.0.0",
+    "date_verified": "2026-12-25",
+    "applicable_population": "General healthy adults (2000 kcal reference diet)",
+    "disclaimer": "Reference values are general adult population benchmarks for educational purposes. Individual requirements vary based on age, sex, body composition, activity level, pregnancy, and medical conditions."
+  },
+  "references": {
+    "energy": {
+      "nutrient_name": "Energy (Calories)",
+      "key": "energy",
+      "reference_amount": 2000.0,
+      "unit": "kcal",
+      "reference_type": "reference_value",
+      "applicable_population": "General healthy adults (sedentary reference)",
+      "source_organization": "FSSAI",
+      "source_publication": "Food Safety and Standards (Labelling and Display) Regulations, 2020 — Schedule I, Recommended Dietary Allowances (2000 kcal Energy)",
+      "source_url": "https://fssai.gov.in/cms/food-safety-and-standards-regulations.php",
+      "date_verified": "2026-12-25",
+      "notes": "FSSAI uses 2000 kcal/day as the standard %RDA energy reference on packaged food labels."
+    },
+    "protein": {
+      "nutrient_name": "Protein",
+      "key": "protein",
+      "reference_amount": 50.0,
+      "unit": "g",
+      "reference_type": "recommended_intake",
+      "applicable_population": "General healthy adults (2000 kcal reference diet)",
+      "source_organization": "FSSAI / ICMR-NIN",
+      "source_publication": "FSSAI Labelling and Display Regulations, 2020 (%RDA reference) & ICMR-NIN Nutrient Requirements for Indians (2020)",
+      "source_url": "https://www.nin.res.in/RDA_Full_Report_2020.html",
+      "date_verified": "2026-12-25",
+      "notes": "ICMR-NIN recommends 0.83 g/kg/day (~54 g/day for 65 kg adult male, ~46 g/day for 55 kg adult female); 50 g is widely used as the general adult %RDA label reference."
+    },
+    "carbohydrates": {
+      "nutrient_name": "Carbohydrates",
+      "key": "carbohydrates",
+      "reference_amount": 275.0,
+      "unit": "g",
+      "reference_type": "reference_value",
+      "applicable_population": "General healthy adults (2000 kcal reference diet)",
+      "source_organization": "WHO / ICMR-NIN",
+      "source_publication": "WHO Healthy Diet Fact Sheet & ICMR-NIN Dietary Guidelines (55% of 2000 kcal = 1100 kcal / 4)",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet",
+      "date_verified": "2026-12-25",
+      "notes": "Derived from the midpoint (~55% energy) of balanced carbohydrate intake for a 2000 kcal diet (1 g carbohydrate = 4 kcal)."
+    },
+    "total_sugars": {
+      "nutrient_name": "Total Sugars",
+      "key": "total_sugars",
+      "reference_amount": 90.0,
+      "unit": "g",
+      "reference_type": "reference_value",
+      "applicable_population": "General healthy adults (2000 kcal reference diet)",
+      "source_organization": "WHO / Codex",
+      "source_publication": "General label reference benchmark (includes intrinsic and free sugars); WHO sets limits specifically on free/added sugars",
+      "source_url": "https://www.who.int/publications/i/item/9789241549028",
+      "date_verified": "2026-12-25",
+      "notes": "WHO does not set a specific quantitative limit for intrinsic sugars in whole fruit/milk. Added/free sugars are the primary target for reduction."
+    },
+    "added_sugars": {
+      "nutrient_name": "Added Sugars",
+      "key": "added_sugars",
+      "reference_amount": 50.0,
+      "unit": "g",
+      "reference_type": "maximum_recommended_intake",
+      "applicable_population": "General healthy adults (2000 kcal reference diet)",
+      "source_organization": "WHO / FSSAI",
+      "source_publication": "WHO Guideline: Sugars intake for adults and children (2015) — <10% of total energy; FSSAI Labelling and Display Regulations, 2020 (50 g/day %RDA cap)",
+      "source_url": "https://www.who.int/publications/i/item/9789241549028",
+      "date_verified": "2026-12-25",
+      "notes": "Strong recommendation: <10% of total energy (~50 g for 2000 kcal). Conditional recommendation for additional health benefits: <5% (~25 g/day)."
+    },
+    "total_fat": {
+      "nutrient_name": "Total Fat",
+      "key": "total_fat",
+      "reference_amount": 67.0,
+      "unit": "g",
+      "reference_type": "maximum_recommended_intake",
+      "applicable_population": "General healthy adults (2000 kcal reference diet)",
+      "source_organization": "WHO / FSSAI",
+      "source_publication": "WHO Healthy Diet Fact Sheet (<30% of 2000 kcal ≈ 67 g) & FSSAI Labelling and Display Regulations, 2020 (67 g/day)",
+      "source_url": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet",
+      "date_verified": "2026-12-25",
+      "notes": "WHO recommends keeping total fat intake to less than 30% of total energy intake (~67 g on a 2000 kcal diet)."
+    },
+    "saturated_fat": {
+      "nutrient_name": "Saturated Fat",
+      "key": "saturated_fat",
+      "reference_amount": 22.0,
+      "unit": "g",
+      "reference_type": "maximum_recommended_intake",
+      "applicable_population": "General healthy adults (2000 kcal reference diet)",
+      "source_organization": "WHO / FSSAI",
+      "source_publication": "WHO Saturated fatty acid and trans-fatty acid intake guideline (2023) — <10% of total energy; FSSAI Labelling and Display Regulations, 2020 (22 g/day)",
+      "source_url": "https://www.who.int/publications/i/item/9789240073630",
+      "date_verified": "2026-12-25",
+      "notes": "10% of 2000 kcal is 200 kcal / 9 ≈ 22.2 g/day. FSSAI uses 22 g/day for %RDA."
+    },
+    "trans_fat": {
+      "nutrient_name": "Trans Fat",
+      "key": "trans_fat",
+      "reference_amount": 2.0,
+      "unit": "g",
+      "reference_type": "maximum_recommended_intake",
+      "applicable_population": "General healthy adults (2000 kcal reference diet)",
+      "source_organization": "WHO / FSSAI",
+      "source_publication": "WHO Saturated fatty acid and trans-fatty acid intake guideline (2023) — <1% of total energy; FSSAI Labelling and Display Regulations, 2020 (2 g/day)",
+      "source_url": "https://www.who.int/publications/i/item/9789240073630",
+      "date_verified": "2026-12-25",
+      "notes": "1% of 2000 kcal is 20 kcal / 9 ≈ 2.2 g/day. WHO and FSSAI advise keeping industrially produced trans fats as low as possible."
+    },
+    "dietary_fibre": {
+      "nutrient_name": "Dietary Fibre",
+      "key": "dietary_fibre",
+      "reference_amount": 25.0,
+      "unit": "g",
+      "reference_type": "recommended_intake",
+      "applicable_population": "General healthy adults",
+      "source_organization": "WHO",
+      "source_publication": "WHO Carbohydrate intake for adults and children guideline (2023) — at least 25 g/day naturally occurring dietary fibre",
+      "source_url": "https://www.who.int/publications/i/item/9789240073593",
+      "date_verified": "2026-12-25",
+      "notes": "ICMR-NIN recommends ~30 g/day for a 2000 kcal diet (15 g per 1000 kcal); WHO sets a strong minimum recommendation of 25 g/day for adults."
+    },
+    "sodium": {
+      "nutrient_name": "Sodium",
+      "key": "sodium",
+      "reference_amount": 2000.0,
+      "unit": "mg",
+      "reference_type": "maximum_recommended_intake",
+      "applicable_population": "General healthy adults",
+      "source_organization": "WHO / FSSAI",
+      "source_publication": "WHO Guideline: Sodium intake for adults and children (2012) — <2000 mg/day (<5 g salt/day); FSSAI Labelling and Display Regulations, 2020 (2000 mg/day)",
+      "source_url": "https://www.who.int/publications/i/item/9789241504836",
+      "date_verified": "2026-12-25",
+      "notes": "Salt (g) = Sodium (mg) × 2.5 / 1000. Never confuse sodium and salt values."
+    },
+    "cholesterol": {
+      "nutrient_name": "Cholesterol",
+      "key": "cholesterol",
+      "reference_amount": 300.0,
+      "unit": "mg",
+      "reference_type": "maximum_recommended_intake",
+      "applicable_population": "General healthy adults",
+      "source_organization": "FSSAI / ICMR-NIN",
+      "source_publication": "FSSAI Labelling and Display Regulations, 2020 / ICMR-NIN Dietary Guidelines (traditional 300 mg/day reference limit)",
+      "source_url": "https://fssai.gov.in/cms/food-safety-and-standards-regulations.php",
+      "date_verified": "2026-12-25",
+      "notes": "Used as a general packaged-food reference limit; saturated and trans fat intake generally have a larger impact on blood LDL cholesterol for most people."
+    }
+  }
+}
