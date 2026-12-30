@@ -137,6 +137,15 @@ def _scale_dict(values: dict[str, float | None], factor: float | None) -> dict[s
     return {k: (round(v * factor, 2) if v is not None else None) for k, v in values.items()}
 
 
+def _basis_for_quantity_unit(unit: str | None) -> MeasurementBasis | None:
+    normalized = (unit or "").strip().casefold()
+    if normalized in {"g", "gram", "grams"}:
+        return "per_100g"
+    if normalized in {"ml", "millilitre", "millilitres", "milliliter", "milliliters"}:
+        return "per_100ml"
+    return None
+
+
 def compute_basis_maps(
     label: NutritionLabel,
 ) -> tuple[dict[str, float | None], dict[str, float | None], dict[str, float | None]]:
@@ -149,29 +158,48 @@ def compute_basis_maps(
     per_100 = _extract_standard_nutrients(col_100)
     per_serving = _extract_standard_nutrients(col_srv)
     per_packet = _extract_standard_nutrients(col_pkt)
+    per_100_basis = col_100.basis if col_100 else None
 
     srv_amt = serving.serving_size_amount
     net_amt = serving.net_quantity_amount
     srv_count = serving.servings_per_container
+    serving_basis = _basis_for_quantity_unit(serving.serving_size_unit)
+    packet_basis = _basis_for_quantity_unit(serving.net_quantity_unit)
 
-    # Derive per_serving from per_100 if missing
-    if col_srv is None and col_100 is not None and srv_amt is not None:
+    # Derive per_serving only when the serving quantity matches the column's mass/volume basis.
+    if (
+        col_srv is None
+        and col_100 is not None
+        and srv_amt is not None
+        and serving_basis == col_100.basis
+    ):
         per_serving = _scale_dict(per_100, srv_amt / 100.0)
 
-    # Derive per_100 from per_serving if missing
-    if col_100 is None and col_srv is not None and srv_amt is not None and srv_amt > 0:
+    # Derive per_100 only from a serving whose unit identifies grams or millilitres.
+    if col_100 is None and col_srv is not None and srv_amt is not None and serving_basis:
         per_100 = _scale_dict(per_serving, 100.0 / srv_amt)
+        per_100_basis = serving_basis
 
-    # Derive per_packet from per_100 + net quantity, or per_serving + servings_per_container
+    # Derive per_packet from a compatible per-100 quantity, or from serving count.
     if col_pkt is None:
-        if any(v is not None for v in per_100.values()) and net_amt is not None:
+        if (
+            any(v is not None for v in per_100.values())
+            and net_amt is not None
+            and packet_basis == per_100_basis
+        ):
             per_packet = _scale_dict(per_100, net_amt / 100.0)
         elif any(v is not None for v in per_serving.values()) and srv_count is not None:
             per_packet = _scale_dict(per_serving, srv_count)
 
-    # If still no per_100 and only per_packet + net_amt exist
-    if not any(v is not None for v in per_100.values()) and col_pkt is not None and net_amt:
+    # If only per-packet values exist, net quantity must identify the mass/volume basis.
+    if (
+        not any(v is not None for v in per_100.values())
+        and col_pkt is not None
+        and net_amt
+        and packet_basis
+    ):
         per_100 = _scale_dict(per_packet, 100.0 / net_amt)
+        per_100_basis = packet_basis
 
     return per_100, per_serving, per_packet
 

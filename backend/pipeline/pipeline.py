@@ -17,7 +17,7 @@ from pipeline.image_validator import validate_image
 from pipeline.ingredient_analyzer import analyze_ingredients
 from pipeline.label_extractor import extract_label
 from pipeline.nutrition_analyzer import analyze_nutrition
-from pipeline.score_calculator import calculate_nutrition_score
+from pipeline.score_calculator import calculate_nutrition_score, infer_score_basis
 
 logger = logging.getLogger(__name__)
 
@@ -87,31 +87,34 @@ def build_consumption_guidance(
             "Use the interactive portion calculator below to see how changing your serving size affects daily reference percentages."
         )
 
-    if not score.is_available or score.official_grade is None:
+    if not score.is_available or score.estimate_grade is None:
         suitability = "insufficient_data"
-        suitability_label = "Insufficient data for overall rating"
+        suitability_label = "Insufficient data for overall estimate"
         summary = (
-            "Some key nutritional values were missing or unreadable, so an overall consumption rating is unavailable. "
+            "Some required nutritional values were missing, unreadable, uncertain, or not expressed on a known per-100 basis, "
+            "so an overall estimate is unavailable. "
             "Review the available nutrients and ingredients below."
         )
-    elif score.official_grade in ("A", "B"):
+    elif score.estimate_grade in ("A", "B"):
         suitability = "regular"
-        suitability_label = "Well-suited for regular inclusion"
+        suitability_label = "Relatively favorable in this approximate estimate"
         summary = (
-            f"With a Nutri-Score grade of {score.official_grade}, this product shows a relatively favorable balance of nutrients per 100 g/ml."
+            f"The LabelLens estimate is {score.estimate_grade}, based on the measured nutrients per 100 g/ml. "
+            "This simplified estimate is not an official Nutri-Score or personalized dietary advice."
         )
-    elif score.official_grade == "C":
+    elif score.estimate_grade == "C":
         suitability = "moderate"
-        suitability_label = "Suitable in moderation"
+        suitability_label = "Mixed profile in this approximate estimate"
         summary = (
-            "This product has a moderate nutritional profile (Nutri-Score C). "
-            "It can fit comfortably into a varied diet alongside whole foods."
+            "The LabelLens estimate is C, indicating a mixed profile in the measured nutrients. "
+            "This simplified estimate is not an official Nutri-Score or personalized dietary advice."
         )
     else:
         suitability = "occasional"
-        suitability_label = "Best enjoyed occasionally"
+        suitability_label = "Less favorable in this approximate estimate"
         summary = (
-            f"With a Nutri-Score grade of {score.official_grade}, this product is relatively higher in energy, sugar, saturated fat, or sodium per 100 g/ml."
+            f"The LabelLens estimate is {score.estimate_grade}, reflecting higher levels of some nutrients to limit "
+            "relative to measured positive factors. This is not personalized dietary advice."
         )
 
     return ConsumptionGuidance(
@@ -143,10 +146,7 @@ def build_analysis_response(
 ) -> AnalysisResponse:
     """Run all deterministic analysis stages from an extracted NutritionLabel."""
     active_basis, assessments, per_100, per_serving, per_packet, checks = analyze_nutrition(label)
-    score_basis = "per_100ml" if (
-        label.serving_info.serving_size_unit == "ml"
-        or active_basis == "per_100ml"
-    ) else "per_100g"
+    score_basis = infer_score_basis(label)
     score = calculate_nutrition_score(label, per_100, basis_used=score_basis)
     ingredient_assessments = analyze_ingredients(label)
     guidance = build_consumption_guidance(label, assessments, score)

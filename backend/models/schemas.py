@@ -271,19 +271,19 @@ class ScoreFactor(BaseModel):
 
 
 class NutritionScore(BaseModel):
-    """Deterministic nutritional profiling result."""
+    """Application-specific nutrition estimate and its limitations."""
 
     methodology_name: str
     methodology_version: str
     methodology_source_url: str
     product_category_used: str
-    basis_used: MeasurementBasis = "per_100g"
+    basis_used: MeasurementBasis = "unknown"
     is_available: bool = False
     unavailable_reason: str | None = None
-    official_grade: Literal["A", "B", "C", "D", "E"] | None = None
+    estimate_grade: Literal["A", "B", "C", "D", "E"] | None = None
     raw_points: int | None = None
     display_score_0_100: int | None = None
-    display_score_label: str = "Application-specific 0–100 view derived from Nutri-Score points"
+    display_score_label: str = "Application-specific 0–100 view derived from approximation points"
     summary: str
     positive_factors: list[ScoreFactor] = Field(default_factory=list)
     negative_factors: list[ScoreFactor] = Field(default_factory=list)

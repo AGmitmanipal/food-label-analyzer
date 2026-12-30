@@ -6,16 +6,16 @@ This guide explains how data moves through LabelLens, why each module is structu
 
 ## 1. Complete Request Lifecycle
 
-1. **User selects image(s) in the browser** (`frontend/components/UploadZone.tsx`): performs quick client-side type/size checks and creates local preview URLs.
-2. **Multipart HTTP request** (`frontend/lib/api.ts`): sends `FormData` with `file` (and optional `ingredients_file`) to `POST /api/analyze`.
+1. **User selects one image in the browser** (`frontend/components/UploadZone.tsx`): performs quick client-side type/size checks and creates a local preview URL. Both label panels must be visible in that image to extract both.
+2. **Multipart HTTP request** (`frontend/lib/api.ts`): sends `FormData` with the single `file` field to `POST /api/analyze`; the API rejects extra image fields.
 3. **FastAPI route handler** (`routes/analyze.py`): applies per-IP sliding-window rate limiting and delegates all work to `pipeline.pipeline.run_pipeline()`.
 4. **Image validation & sanitization** (`pipeline/image_validator.py`): Pillow verifies actual binary contents, guards against decompression bombs, applies EXIF orientation, re-encodes to strip GPS/XMP metadata, and resets the file pointer (`seek(0)`).
 5. **Anthropic Files API upload** (`pipeline/file_upload.py`): uploads sanitized image bytes via `client.files.upload(...)` (no manual Base64 conversion) with bounded retries and timeouts, returning a `file_id`.
 6. **Structured Vision extraction** (`pipeline/label_extractor.py`): calls `client.beta.messages.parse(..., betas=["files-api-2025-04-14"], output_format=NutritionLabel)` referencing the uploaded `file_id`.
 7. **Guaranteed file cleanup** (`finally:` block in `pipeline/pipeline.py`): deletes every uploaded file via `client.files.delete(file_id)` whether extraction succeeded or failed.
-8. **Deterministic nutrition engine** (`pipeline/nutrition_analyzer.py`): loads WHO/FSSAI/ICMR-NIN benchmarks from `data/nutrition_references.json`, converts compatible units, derives per-100g/per-serving/per-packet maps, computes `% daily reference`, runs consistency checks, and attaches expandable explanations.
+8. **Deterministic nutrition engine** (`pipeline/nutrition_analyzer.py`): loads WHO/FSSAI/ICMR-NIN benchmarks from `data/nutrition_references.json`, converts compatible units, derives per-100g/per-serving/per-packet maps only when the mass/volume basis is known, computes `% daily reference`, runs consistency checks, and attaches expandable explanations.
 9. **Ingredient analysis** (`pipeline/ingredient_analyzer.py`): matches extracted ingredients and INS/E-numbers against balanced, non-alarmist reference rules, flags allergens, and notes uncertainty when quantities are not declared.
-10. **Nutri-Score 2023 calculation** (`pipeline/score_calculator.py`): computes negative and positive points strictly per 100 g/ml (independent of portion size) when all required inputs exist.
+10. **Approximate nutrition estimate** (`pipeline/score_calculator.py`): applies a simplified per-100 g/ml point model only for explicitly supported categories and when all required inputs are present, known, and not uncertain. This is not an official Nutri-Score implementation.
 11. **Consumption guidance & response** (`pipeline/pipeline.py`): assembles plain-language, non-medical guidance and returns the validated `AnalysisResponse` JSON to Next.js.
 12. **Client-side interactivity**: changing portion size runs purely in React state (`PortionCalculator.tsx`). Saving reports stores JSON in `localStorage` without images. Editing extracted values calls `POST /api/recalculate`, skipping Claude completely.
 
@@ -46,7 +46,7 @@ Using `try/finally` ensures `client.files.delete(file_id)` runs even on errors o
 `client.beta.messages.parse(..., output_format=NutritionLabel)` constrains Claude's output to the JSON schema generated from Pydantic's `NutritionLabel` model and automatically parses it into a typed Python instance. Custom `@field_validator` and `@model_validator` hooks catch negative values, invalid units, and physically impossible numbers (e.g., >100 g protein per 100 g).
 
 ### Why nutrition math is kept deterministic
-LLMs are great at visual OCR and messy layout reading, but should never be trusted to compute health ratings, unit conversions, or daily percentages. Keeping all calculations in Python ensures reproducibility, auditability, zero extra token cost, and strict adherence to published standards.
+LLMs are used for visual extraction, but deterministic Python code handles unit conversions and daily percentages. The nutrition estimate is an application-specific approximation, not a validated health rating or a claim of adherence to the official Nutri-Score rules. Missing or uncertain required inputs result in no estimate.
 
 ---
 

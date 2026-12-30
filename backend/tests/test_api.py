@@ -44,6 +44,24 @@ def test_analyze_success_with_mocked_pipeline(sample_label):
     assert len(data["ingredient_assessments"]) == 7
 
 
+def test_analyze_rejects_second_image_instead_of_ignoring_it():
+    with patch("routes.analyze.run_pipeline") as run_pipeline:
+        resp = client.post(
+            "/api/analyze",
+            files=[
+                ("file", ("label.png", make_image_bytes("PNG"), "image/png")),
+                (
+                    "ingredients_file",
+                    ("ingredients.png", make_image_bytes("PNG"), "image/png"),
+                ),
+            ],
+        )
+
+    assert resp.status_code == 422
+    assert resp.json()["detail"]["error_code"] == "MULTIPLE_IMAGES_NOT_SUPPORTED"
+    run_pipeline.assert_not_called()
+
+
 def test_recalculate_endpoint_updates_without_ai(sample_label):
     payload = sample_label.model_dump()
     payload["product_name"] = "Updated Oat Biscuits"

@@ -187,7 +187,7 @@ export default function HomePage() {
                   {
                     step: "2",
                     title: "Understand nutrients & ingredients",
-                    desc: "See deterministic daily reference percentages, Nutri-Score 2023 breakdown, and plain-language ingredient notes.",
+                    desc: "See deterministic daily reference percentages, an approximate nutrition estimate, and plain-language ingredient notes.",
                     icon: FileSearch,
                   },
                   {
@@ -275,7 +275,8 @@ export default function HomePage() {
               <h1 className="text-2xl font-bold text-[#18221B]">How LabelLens Works</h1>
               <p className="text-sm leading-relaxed text-[#4B554E]">
                 LabelLens combines Claude Vision for accurate reading of packaged food labels with
-                deterministic Python math grounded in WHO, FSSAI, ICMR-NIN, and Nutri-Score 2023
+                deterministic Python math using WHO, FSSAI, and ICMR-NIN references, plus a
+                clearly labeled approximate nutrition estimate
                 references.
               </p>
               <div className="space-y-4 text-sm text-[#3D4740]">
@@ -292,8 +293,8 @@ export default function HomePage() {
                   },
                   {
                     icon: Scale,
-                    title: "Deterministic nutrition math & Nutri-Score 2023",
-                    body: "All daily reference percentages, unit conversions, per-serving/per-packet scaling, and Nutri-Score 2023 calculations are computed in Python—never invented by the AI model.",
+                    title: "Deterministic nutrition math & approximate estimate",
+                    body: "Daily reference percentages and unit conversions are computed in Python. The simplified estimate is not an official Nutri-Score and is unavailable when required values are missing or uncertain.",
                   },
                 ].map((block) => {
                   const Icon = block.icon;
@@ -324,7 +325,7 @@ export default function HomePage() {
               </p>
               <p className="text-sm leading-relaxed text-[#4B554E]">
                 Reference benchmarks are sourced from WHO, FSSAI, ICMR-NIN, Codex General Standard
-                for Food Additives, and Santé publique France (Nutri-Score 2023).
+                for Food Additives, and Santé publique France (Nutri-Score background information; the LabelLens estimate is not officially validated).
               </p>
               <p className="rounded-xl bg-[#FAF8F4] p-4 text-xs leading-relaxed text-[#5C665E]">
                 Disclaimer: LabelLens provides general nutritional information for educational

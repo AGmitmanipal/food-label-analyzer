@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp, ExternalLink, Info } from "lucide-react";
 import type { NutritionScore } from "@/types/nutrition";
-import { cn, getNutriScoreColor } from "@/lib/utils";
+import { cn, getEstimateGrade, getNutriScoreColor } from "@/lib/utils";
 
 interface ScoreBadgeProps {
   score: NutritionScore;
@@ -13,7 +13,8 @@ const GRADES: Array<"A" | "B" | "C" | "D" | "E"> = ["A", "B", "C", "D", "E"];
 
 export function ScoreBadge({ score }: ScoreBadgeProps) {
   const [showMethodology, setShowMethodology] = useState(false);
-  const colors = getNutriScoreColor(score.official_grade);
+  const grade = getEstimateGrade(score);
+  const colors = getNutriScoreColor(grade);
   const displayVal = score.display_score_0_100 ?? 0;
   const radius = 44;
   const circumference = 2 * Math.PI * radius;
@@ -50,10 +51,10 @@ export function ScoreBadge({ score }: ScoreBadgeProps) {
               )}
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              {score.is_available && score.official_grade ? (
+              {score.is_available && grade ? (
                 <>
                   <span className="text-3xl font-bold leading-none text-[#1B4332]">
-                    {score.official_grade}
+                    {grade}
                   </span>
                   <span className="mt-1 text-[11px] font-medium text-[#5C665E]">
                     {displayVal}/100 view
@@ -61,7 +62,7 @@ export function ScoreBadge({ score }: ScoreBadgeProps) {
                 </>
               ) : (
                 <span className="text-xs font-medium text-[#6B7280] text-center px-2">
-                  No score
+                  Score unavailable
                 </span>
               )}
             </div>
@@ -71,16 +72,16 @@ export function ScoreBadge({ score }: ScoreBadgeProps) {
         {/* Summary & Grade strip */}
         <div className="min-w-0 flex-1 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-lg font-semibold text-[#18221B]">Nutrition Score</h2>
+            <h2 className="text-lg font-semibold text-[#18221B]">Nutrition Estimate</h2>
             <span className="rounded-full bg-[#EFECE4] px-2.5 py-0.5 text-xs font-medium text-[#4B554E]">
               {score.methodology_name} • {score.product_category_used}
             </span>
           </div>
 
           {score.is_available ? (
-            <div className="flex items-center gap-1.5" aria-label="Nutri-Score scale A through E">
+            <div className="flex items-center gap-1.5" aria-label="Approximate LabelLens estimate scale A through E">
               {GRADES.map((g) => {
-                const isActive = g === score.official_grade;
+                const isActive = g === grade;
                 const gc = getNutriScoreColor(g);
                 return (
                   <span
@@ -177,7 +178,7 @@ export function ScoreBadge({ score }: ScoreBadgeProps) {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-[#1B4332] underline"
               >
-                Official methodology source <ExternalLink className="h-3 w-3" />
+                Nutri-Score background reference, not model validation <ExternalLink className="h-3 w-3" />
               </a>
             </div>
 

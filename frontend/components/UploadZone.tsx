@@ -76,10 +76,10 @@ export function UploadZone({ onAnalyze, onTrySample, isSubmitting }: UploadZoneP
             <Upload className="h-7 w-7" />
           </div>
           <h2 className="mt-4 text-lg font-semibold text-[#18221B]">
-            Upload your nutrition &amp; ingredients label
+            Upload one food-label image
           </h2>
           <p className="mt-1 max-w-md text-sm text-[#5C665E]">
-            Drop one clear photo of the nutrition facts table / ingredients list and we&apos;ll analyze it for you.
+            Only one image can be analyzed at a time. Include the nutrition facts and ingredients panels in the same photo if you want both read.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">

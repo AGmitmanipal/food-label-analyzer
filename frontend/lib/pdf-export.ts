@@ -1,6 +1,6 @@
 import { jsPDF } from "jspdf";
 import type { AnalysisResponse } from "@/types/nutrition";
-import { formatAmount, formatBasisLabel } from "@/lib/utils";
+import { formatAmount, formatBasisLabel, getEstimateGrade } from "@/lib/utils";
 
 export function downloadReportPdf(report: AnalysisResponse): void {
   const doc = new jsPDF({ unit: "pt", format: "a4" });
@@ -49,14 +49,15 @@ export function downloadReportPdf(report: AnalysisResponse): void {
 
   // Score Box
   const score = report.nutrition_score;
+  const estimateGrade = getEstimateGrade(score);
   doc.setFillColor(245, 244, 239);
   doc.roundedRect(margin, y, contentWidth, 60, 6, 6, "F");
   doc.setTextColor(27, 67, 50);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(12);
   const gradeText = score.is_available
-    ? `Nutri-Score: Grade ${score.official_grade} (raw points: ${score.raw_points}, 0–100 view: ${score.display_score_0_100}/100)`
-    : "Nutri-Score: Unavailable (insufficient per-100g/ml data)";
+    ? `LabelLens approximate estimate: ${estimateGrade} (not official Nutri-Score; ${score.display_score_0_100}/100 app-specific view)`
+    : "Score unavailable (required per-100 g/ml values, category, or basis are missing or uncertain)";
   doc.text(gradeText, margin + 12, y + 22);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);

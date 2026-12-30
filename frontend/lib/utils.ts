@@ -1,6 +1,10 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
-import type { AssessmentLevel, IngredientCategoryLevel } from "@/types/nutrition";
+import type {
+  AssessmentLevel,
+  IngredientCategoryLevel,
+  NutritionScore,
+} from "@/types/nutrition";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -60,6 +64,10 @@ export function getNutriScoreColor(grade: string | null): { bg: string; text: st
     default:
       return { bg: "bg-[#6B7280]", text: "text-white", ring: "#6B7280" };
   }
+}
+
+export function getEstimateGrade(score: NutritionScore): "A" | "B" | "C" | "D" | "E" | null {
+  return score.estimate_grade ?? score.official_grade ?? null;
 }
 
 export function formatBasisLabel(basis: string): string {

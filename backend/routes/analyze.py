@@ -7,6 +7,7 @@ import time
 from collections import defaultdict, deque
 
 from fastapi import APIRouter, File, HTTPException, Request, UploadFile
+from starlette.datastructures import UploadFile as StarletteUploadFile
 
 from config import get_settings
 from models.schemas import AnalysisResponse, ErrorResponse, NutritionLabel
@@ -60,6 +61,20 @@ async def analyze_food_label(
     file: UploadFile = File(..., description="Food label / nutrition table photo (JPEG, PNG, or WebP)"),
 ) -> AnalysisResponse:
     """Validate uploaded image, extract via Claude Vision, and return full analysis."""
+    form = await request.form()
+    if any(
+        key != "file" and isinstance(value, StarletteUploadFile)
+        for key, value in form.multi_items()
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail=ErrorResponse(
+                error_code="MULTIPLE_IMAGES_NOT_SUPPORTED",
+                message="Only one image is supported per analysis.",
+                suggestion="Include the nutrition facts and ingredients panels in the same image when possible.",
+            ).model_dump(),
+        )
+
     client_ip = request.client.host if request.client else "unknown"
     _check_rate_limit(client_ip)
 

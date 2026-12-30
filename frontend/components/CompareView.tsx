@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ArrowLeft, GitCompareArrows } from "lucide-react";
 import type { SavedReport } from "@/types/nutrition";
-import { cn, formatAmount, getNutriScoreColor } from "@/lib/utils";
+import { cn, formatAmount, getEstimateGrade, getNutriScoreColor } from "@/lib/utils";
 
 interface CompareViewProps {
   reports: SavedReport[];
@@ -144,9 +144,9 @@ export function CompareView({ reports, onBack }: CompareViewProps) {
                   </thead>
                   <tbody className="divide-y divide-[#ECEAE3]">
                     <tr>
-                      <td className="py-3 pr-4 font-medium text-[#18221B]">Nutri-Score</td>
+                      <td className="py-3 pr-4 font-medium text-[#18221B]">LabelLens estimate</td>
                       {[left, right].map((item) => {
-                        const g = item.report.nutrition_score.official_grade;
+                        const g = getEstimateGrade(item.report.nutrition_score);
                         const c = getNutriScoreColor(g);
                         return (
                           <td key={item.id} className="py-3 px-4">

@@ -2,7 +2,7 @@
 
 import { Trash2, Eye, GitCompareArrows, HardDrive } from "lucide-react";
 import type { SavedReport } from "@/types/nutrition";
-import { cn, getNutriScoreColor } from "@/lib/utils";
+import { cn, getEstimateGrade, getNutriScoreColor } from "@/lib/utils";
 
 interface HistoryViewProps {
   reports: SavedReport[];
@@ -63,7 +63,7 @@ export function HistoryView({
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
           {reports.map((entry) => {
-            const grade = entry.report.nutrition_score.official_grade;
+            const grade = getEstimateGrade(entry.report.nutrition_score);
             const gc = getNutriScoreColor(grade);
             return (
               <div

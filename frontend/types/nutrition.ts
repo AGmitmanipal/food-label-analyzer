@@ -144,7 +144,9 @@ export interface NutritionScore {
   basis_used: MeasurementBasis;
   is_available: boolean;
   unavailable_reason: string | null;
-  official_grade: "A" | "B" | "C" | "D" | "E" | null;
+  estimate_grade: "A" | "B" | "C" | "D" | "E" | null;
+  /** Present only in reports saved by older frontend versions. */
+  official_grade?: "A" | "B" | "C" | "D" | "E" | null;
   raw_points: number | null;
   display_score_0_100: number | null;
   display_score_label: string;
